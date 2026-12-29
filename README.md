@@ -1,19 +1,23 @@
-# Avijit's Developer Portfolio
+# avijit.tech
 
-Welcome to the repository for my personal developer portfolio! 
+My portfolio. GitHub Pages builds and publishes it on every push to `main`.
 
-## Run Locally
+```
+npm install
+npm run dev      # http://localhost:3000
+npm run build    # writes the finished site to dist/
+```
 
-To run this project on your local machine, follow these steps:
+## Updating it
 
-**Prerequisites:** Node.js must be installed.
+- **Intro, goal, certificates, education, contact details, resume text:** `src/content.ts`
+- **Projects:** `src/components/Projects.tsx`
+- **Tech stack:** `src/App.tsx`
+- **Moving background:** `src/components/ParticleNetwork.tsx`
+- **Images:** `src/assets/`
+- **Colours and fonts:** the top of `src/styles.css`
+- **Resume PDF:** after a change, open `/#resume`, print to PDF (A4) and save it as `public/Avijit-Karmokar-Resume.pdf`
 
-1. **Install dependencies:**
-   ```bash
-   npm install
-**Prerequisites:**  Node.js
+## The C program behind "Try it live"
 
-2. Run the app:
-   `npm run dev`
-"# avijit" 
-"# avijit" 
+`src/store/store.wasm` is `department_store.c` from my Department-Store-Management repository, unchanged, compiled to WebAssembly with Clang. `src/store/runner.ts` gives it a keyboard, a screen and a file to save to.

@@ -1,120 +1,137 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import {
+  ChevronRight, Copy, Figma, Github, GitBranch, Globe, Linkedin, Mail, MapPin, Palette, Terminal,
+} from 'lucide-react';
+import avatar from './assets/avatar.webp';
+import { education, me } from './content';
+import Certificates from './components/Certificates';
+import CodeBox from './components/CodeBox';
+import GlowButton from './components/GlowButton';
 import Header from './components/Header';
-import Hero from './components/Hero';
-import TechStack from './components/TechStack';
-import Projects from './components/Projects';
-import SkillsCertifications from './components/SkillsCertifications';
-import Contact from './components/Contact';
-import ResumeModal from './components/ResumeModal';
-import ScrollReveal from './components/ScrollReveal';
 import ParticleNetwork from './components/ParticleNetwork';
-import CosmicButton from './components/CosmicButton';
-import { Terminal, Cpu, ShieldAlert, Heart, Activity } from 'lucide-react';
+import Projects from './components/Projects';
+import Resume from './components/Resume';
+
+const canDownload = import.meta.env.MODE !== 'artifact';
+
+const STACK = [
+  [Terminal, 'C', '#60a5fa'], [Globe, 'HTML5', '#fb923c'], [Palette, 'CSS3', '#818cf8'],
+  [Figma, 'Figma', '#f472b6'], [GitBranch, 'Git & GitHub', '#a1a1aa'],
+] as const;
+
+function CopyEmail() {
+  const [state, setState] = useState<'idle' | 'done' | 'failed'>('idle');
+  async function copy() {
+    try { await navigator.clipboard.writeText(me.email); setState('done'); } catch { setState('failed'); }
+    setTimeout(() => setState('idle'), 2500);
+  }
+  return (
+    <button type="button" className="button" onClick={copy} aria-live="polite">
+      <Copy size={16} aria-hidden="true" />
+      {state === 'done' ? 'Email copied' : state === 'failed' ? 'Select the address to copy it' : 'Copy email'}
+    </button>
+  );
+}
+
+function Background() {
+  return (
+    <div className="backdrop" aria-hidden="true">
+      <span className="glow-a" /><span className="glow-b" /><span className="glow-c" />
+      <ParticleNetwork />
+    </div>
+  );
+}
 
 export default function App() {
-  const [isResumeOpen, setIsResumeOpen] = useState(false);
-  const [currentTime, setCurrentTime] = useState('');
-
-  // Clock in footer demonstrating precision ticks
+  const [showResume, setShowResume] = useState(false);
   useEffect(() => {
-    const updateTime = () => {
-      const now = new Date();
-      setCurrentTime(now.toUTCString().replace('GMT', 'UTC'));
+    const read = () => {
+      const on = location.hash === '#resume';
+      setShowResume(on);
+      if (on) scrollTo(0, 0);
     };
-    updateTime();
-    const timer = setInterval(updateTime, 1000);
-    return () => clearInterval(timer);
+    read();
+    addEventListener('hashchange', read);
+    return () => removeEventListener('hashchange', read);
   }, []);
 
-  const handleScrollToSection = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
+  if (showResume) return <><Background /><Resume canDownload={canDownload} /></>;
 
   return (
-    <div className="bg-[var(--bg-app)] text-[var(--text-primary)] min-h-screen font-sans antialiased selection:bg-brand-accent/25 relative overflow-x-hidden transition-colors duration-300">
-      
-      {/* Absolute faint global grid visual decoration */}
-      <div className="absolute inset-0 bg-[linear-gradient(var(--grid-color)_1px,transparent_1px),linear-gradient(90deg,var(--grid-color)_1px,transparent_1px)] bg-[size:40px_40px] pointer-events-none" />
+    <>
+      <Background />
+      <Header />
+      <main id="top">
+        <section id="about" className="wrap hero">
+          <div className="who">
+            <div className="avatar"><img src={avatar} width="480" height="480" alt="Avijit Karmokar" fetchPriority="high" /></div>
+            <div>
+              <div className="tagline">
+                <p className="badge">DIU CSE student<i /></p>
+                <p className="place"><MapPin size={16} aria-hidden="true" />Dhaka, Bangladesh</p>
+              </div>
+              <h1>Hi, I'm {me.name}.</h1>
+              <p className="intro">{me.intro}</p>
+              <p className="actions">
+                <a className="button" href="#projects">View work<ChevronRight size={16} aria-hidden="true" /></a>
+                <a className="button dark" href="#contact">Contact</a>
+              </p>
+            </div>
+          </div>
+          <CodeBox />
+        </section>
 
-      {/* Interactive responsive particle network background connection layer */}
-      <ParticleNetwork />
+        <section className="wrap section">
+          <h2>Tech stack</h2>
+          <ul className="stack">
+            {STACK.map(([Icon, name, colour]) => <li key={name}><Icon size={17} color={colour} aria-hidden="true" />{name}</li>)}
+          </ul>
+        </section>
 
-      {/* Decorative subtle background radial glow maps */}
-      <div className="absolute top-[8%] left-[-15%] w-[60vw] h-[60vw] max-w-[700px] max-h-[700px] rounded-full radial-glow-accent pointer-events-none z-0 blur-3xl opacity-80" />
-      <div className="absolute top-[25%] right-[-15%] w-[55vw] h-[55vw] max-w-[600px] max-h-[600px] rounded-full radial-glow-indigo pointer-events-none z-0 blur-3xl opacity-70" />
-      <div className="absolute top-[50%] left-[-10%] w-[50vw] h-[50vw] max-w-[550px] max-h-[550px] rounded-full radial-glow-indigo pointer-events-none z-0 blur-3xl opacity-60" />
-      <div className="absolute top-[75%] right-[-10%] w-[55vw] h-[55vw] max-w-[600px] max-h-[600px] rounded-full radial-glow-accent pointer-events-none z-0 blur-3xl opacity-80" />
+        <Projects />
 
-      {/* Persistent global header */}
-      <Header onOpenResume={() => setIsResumeOpen(true)} />
+        <Certificates />
 
-      {/* Main core portfolio segments */}
-      <main className="space-y-10 md:space-y-14 pb-12 relative z-10">
-        
-        {/* Intro section */}
-        <Hero 
-          onProjectsClick={() => handleScrollToSection('projects')}
-          onContactClick={() => handleScrollToSection('contact')}
-        />
+        <section className="wrap section">
+          <h2>Education</h2>
+          <ol className="card education">
+            {education.map((e) => (
+              <li key={e.what}>
+                <span>{e.when}</span>
+                <h3>{e.what}</h3>
+                {e.level && <p className="level">{e.level}</p>}
+                <p>{e.where}</p>
+                {e.result && <strong>{e.result}</strong>}
+              </li>
+            ))}
+          </ol>
+        </section>
 
-        {/* Tech horizontal tagging pill list */}
-        <ScrollReveal delay={0.1}>
-          <TechStack />
-        </ScrollReveal>
+        <section className="wrap section goal">
+          <h2>My goal</h2>
+          <p>{me.goal}</p>
+        </section>
 
-        {/* Portfolio gallery index pages */}
-        <ScrollReveal>
-          <Projects />
-        </ScrollReveal>
-
-        {/* Technical skills and certifications panel */}
-        <ScrollReveal>
-          <SkillsCertifications />
-        </ScrollReveal>
-
-        {/* Recruit form workspace contact block */}
-        <ScrollReveal>
-          <Contact />
-        </ScrollReveal>
-
+        <section id="contact" className="wrap section contact">
+          <div className="card">
+            <h2>Get in touch</h2>
+            <p>Email is the best way to reach me about scholarships, competitions or a project.</p>
+            <a className="email" href={`mailto:${me.email}`}><Mail aria-hidden="true" />{me.email}</a>
+            <CopyEmail />
+          </div>
+        </section>
       </main>
 
-      {/* Immersive high precision document modal */}
-      <ResumeModal isOpen={isResumeOpen} onClose={() => setIsResumeOpen(false)} />
-
-      {/* Aesthetic precise technical footer */}
-      <footer className="w-full py-10 bg-[var(--bg-footer)] border-t border-[var(--border-color)] relative z-10 text-xs text-zinc-500 transition-colors duration-300">
-        <div className="max-w-7xl mx-auto px-6 md:px-10 flex flex-col md:flex-row justify-between items-center gap-6">
-          
-          <div className="flex flex-col items-center md:items-start gap-1">
-            <p className="font-sans text-xs text-zinc-600 dark:text-zinc-400">
-              © 2026 Avijit. Built with technical rigor.
-            </p>
-            {currentTime && (
-              <span className="font-mono text-[9.5px] text-zinc-700 dark:text-zinc-500 flex items-center gap-1">
-                <Activity size={10} className="text-brand-accent animate-ping" />
-                SYSTEM TIME: {currentTime}
-              </span>
-            )}
+      <footer>
+        <div className="wrap">
+          <p>© 2026 Avijit Karmokar</p>
+          <div className="social">
+            <GlowButton icon={Github} label="GitHub" href={me.github} />
+            <GlowButton icon={Linkedin} label="LinkedIn" href={me.linkedin} />
           </div>
-
-          {/* Social connections with glowing planetary orbits and official logos */}
-          <div className="flex flex-wrap gap-2 md:gap-4 items-center justify-center">
-            <CosmicButton type="facebook" href="https://www.facebook.com/avijit8638" />
-            <CosmicButton type="github" href="https://github.com/avijit-990" />
-            <CosmicButton type="linkedin" href="https://www.linkedin.com/in/avijit-karmokar-rony8638/" />
-          </div>
-
-          <div className="font-display font-extrabold tracking-tight text-[var(--text-heading)] hover:text-brand-accent transition-colors">
-            AVIJIT
-          </div>
-
+          <a className="logo" href="#top">AVIJIT</a>
         </div>
       </footer>
-
-    </div>
+    </>
   );
 }
