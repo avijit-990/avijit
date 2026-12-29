@@ -253,7 +253,7 @@ dialog .notes { margin-top: 0.8rem; }
 
 /* Goal */
 .goal { padding-bottom: 0; }
-.goal p { max-width: 50rem; margin-top: 1rem; color: var(--text); font-size: clamp(1.125rem, 1rem + 0.7vw, 1.4375rem); line-height: 1.6; text-wrap: pretty; }
+.goal p { margin-top: 1rem; color: var(--text); font-size: clamp(1.125rem, 0.85rem + 1.15vw, 1.6875rem); line-height: 1.55; }
 
 /* Contact and footer */
 .contact .card { display: grid; gap: 1.1rem; justify-items: center; text-align: center; padding: clamp(2rem, 5vw, 3.75rem) 1.25rem; box-shadow: 0 -1px 0 0 var(--accent-line); }
@@ -284,7 +284,7 @@ footer .logo { font-size: 1.1rem; }
 
 @media (max-width: 1080px) {
   .hero { grid-template-columns: minmax(0, 1fr); }
-  .codebox { max-width: 44rem; width: 100%; }
+  .codebox { width: 100%; }
 }
 @media (max-width: 860px) {
   .not-phone { display: none; }
